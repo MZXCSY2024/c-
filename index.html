@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《C# 程序设计》期末题库刷题器（73题·循环错题重刷）</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #16a34a;
+      --ok-soft: #f0fdf4;
+      --err: #dc2626;
+      --err-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    button.tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #374151;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 160px;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .toast-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .toast-banner.show { display: block; }
+    .toast-banner.ok { background: var(--ok-soft); border-color: #bbf7d0; color: #166534; }
+    .toast-banner.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .toast-banner.info { background: var(--primary-soft); border-color: #bfdbfe; color: #1e40af; }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge.fill { background: #f3e8ff; color: #7e22ce; }
+    .badge.tf { background: #ecfeff; color: #0e7490; }
+    .badge.wrong-cnt { background: #fef2f2; color: #dc2626; }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .status-pill.ok { background: #dcfce7; color: #166534; }
+    .status-pill.err { background: #fee2e2; color: #991b1b; }
+    .status-pill.idle { background: #f3f4f6; color: #6b7280; font-weight: 500; }
+    .q-title {
+      font-size: 15.5px;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 16px;
+      color: #111827;
+    }
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+    label.opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+      background: #fff;
+      font-size: 14.5px;
+    }
+    label.opt:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    label.opt.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #1e3a8a;
+      font-weight: 500;
+    }
+    label.opt.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #14532d;
+      font-weight: 600;
+    }
+    label.opt.wrong {
+      background: var(--err-soft);
+      border-color: var(--err);
+      color: #7f1d1d;
+    }
+    label.opt input[type="radio"] {
+      margin: 0;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tf-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tf-row label.opt {
+      flex: 1;
+      min-width: 140px;
+      justify-content: center;
+      font-weight: 600;
+    }
+    .fill-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .fill-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fill-item label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #4b5563;
+      min-width: 64px;
+    }
+    .fill-item input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 12px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .fill-item input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .fill-item input.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+    .fill-item input.is-err { border-color: var(--err); background: var(--err-soft); }
+    .result-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      border-left: 4px solid var(--border);
+      background: #f8fafc;
+      white-space: pre-line;
+      line-height: 1.7;
+    }
+    .result-box.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+    .result-box.err { border-left-color: var(--err); background: var(--err-soft); }
+    .result-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 14.5px;
+    }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .done-card {
+      background: var(--card);
+      border: 1.5px solid #86efac;
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow: auto;
+    }
+    .modal-body textarea {
+      width: 100%;
+      height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .page-switcher {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .page-tab {
+      flex: 1;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .page-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .page-section {
+      display: none;
+    }
+    .page-section.active {
+      display: block;
+    }
+    .control-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .control-panel h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #111827;
+    }
+    .thumb-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #4b5563;
+      margin-bottom: 12px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid #d1d5db;
+      background: #f3f4f6;
+      display: inline-block;
+    }
+    .legend-dot.mastered { background: #dcfce7; border-color: #16a34a; }
+    .legend-dot.wrong { background: #fee2e2; border-color: #dc2626; }
+    .legend-dot.current { background: #eff6ff; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 8px;
+    }
+    .thumb-btn {
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1.5px solid #e5e7eb;
+      background: #f9fafb;
+      color: #374151;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, transform 0.12s ease;
+    }
+    .thumb-btn:hover {
+      transform: translateY(-1px);
+      border-color: #93c5fd;
+    }
+    .thumb-btn.mastered {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+    .thumb-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    .thumb-btn.current {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28);
+      color: #1d4ed8;
+    }
+    .mistake-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mistake-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #fee2e2;
+      background: #fff5f5;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .mistake-item:hover {
+      border-color: #fca5a5;
+      background: #fee2e2;
+    }
+    .mistake-item.severe {
+      border-color: #dc2626;
+      background: #fef2f2;
+      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.18);
+    }
+    .mistake-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      color: #1f2937;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mistake-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .mistake-badge.severe {
+      background: #dc2626;
+      color: #fff;
+    }
+    .mistake-empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 10px 0 2px;
+    }
+    @media (max-width: 600px) {
+      .container { padding: 12px 10px 40px; }
+      .q-card, .control-panel { padding: 14px; }
+      button { padding: 8px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部双页面切换栏 -->
+    <div class="page-switcher">
+      <button type="button" class="page-tab active" data-page="quiz">📝 刷题页面</button>
+      <button type="button" class="page-tab" data-page="controls">⚙️ 控制与进度</button>
+    </div>
+
+    <!-- 页面一：仅包含题目与作答操作 -->
+    <section id="pageQuiz" class="page-section active">
+      <div class="toast-banner" id="toastBanner"></div>
+
+      <main id="questionList"></main>
+
+      <div class="action-bar" id="actionBar">
+        <div class="btn-group">
+          <button type="button" id="prevBtn">← 上一题</button>
+          <button type="button" id="nextBtn">下一题 →</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="dontKnowBtn">标记为不会（看解析）</button>
+          <button type="button" id="submitBtn" class="primary">提交并查看详细解析</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页面二：题型筛选、进度统计、缩略图导航与所有控制按钮 -->
+    <section id="pageControls" class="page-section">
+      <div class="control-panel">
+        <h2>《C# 程序设计》期末题库刷题器</h2>
+        <div class="subtitle">河南工学院 2026—2027 学年第一学期 · 共 73 道客观题 · 1题/组 · 循环错题重刷（答错自动进下一轮，直到全部掌握）</div>
+        <div class="stats-bar">
+          <div id="batchInfo">第 1 轮 · 第 1 / 73 题</div>
+          <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+          <div id="masteryInfo">已掌握 0 / 73 · 待重刷 0</div>
+          <div id="saveStatus" style="font-size:12px;color:#16a34a;font-weight:500;">● 已自动保存</div>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <h2>题型筛选</h2>
+        <div class="btn-group" id="filterTabs">
+          <button type="button" class="tab active" data-filter="all">全部 (73)</button>
+          <button type="button" class="tab" data-filter="single">单选 (30)</button>
+          <button type="button" class="tab" data-filter="fill">填空 (23)</button>
+          <button type="button" class="tab" data-filter="tf">判断 (20)</button>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <h2>视图与进度管理</h2>
+        <div class="btn-group">
+          <button type="button" id="toggleViewBtn">查看全部题目</button>
+          <button type="button" id="saveProgressBtn">保存进度</button>
+          <button type="button" id="importProgressBtn">恢复进度</button>
+          <button type="button" id="exportBtn">导出摘要</button>
+          <button type="button" id="resetAllBtn">清空重来</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <h2>题目缩略图导航（点击跳转）</h2>
+        <div class="thumb-legend">
+          <span class="legend-item"><span class="legend-dot"></span>未做</span>
+          <span class="legend-item"><span class="legend-dot mastered"></span>已掌握</span>
+          <span class="legend-item"><span class="legend-dot wrong"></span>待重刷/曾错</span>
+          <span class="legend-item"><span class="legend-dot current"></span>当前题</span>
+        </div>
+        <div class="thumb-grid" id="thumbGrid"></div>
+      </div>
+
+      <div class="control-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <h2 style="margin:0;">易错题复习模块</h2>
+          <button type="button" id="startMistakeReviewBtn" class="primary">优先复习易错题</button>
+        </div>
+        <div class="subtitle" style="margin-bottom:8px;">只要错过即纳入易错题；错误次数 &gt; 2 次的题目会标为「高频易错」并置顶优先复习。</div>
+        <div id="mistakeSummary" style="font-size:13px;color:#374151;font-weight:500;"></div>
+        <div class="mistake-list" id="mistakeList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>导出题库摘要与循环进度</span>
+        <button type="button" id="closeModalBtn">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;font-size:13px;color:#4b5563;">可直接复制或下载保存，方便换设备/开新对话继续刷题：</p>
+        <textarea id="exportText" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="copyExportBtn" class="primary">复制摘要</button>
+        <button type="button" id="downloadExportBtn">下载 .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // 一、单项选择题（1-30）
+      { id: "S1", type: "single", num: 1, q: "下列选项中，不是合法的 C# 变量名的是（　　）", options: { A: "hello", B: "static", C: "student_s", D: "_score" }, ans: "B", exp: "【考点】标识符命名规则与关键字\n【解析】C# 变量名由字母、数字、下划线组成，不能以数字开头，也不能直接使用 C# 保留关键字。\n• A. hello：纯字母，合法。\n• B. static：C# 保留关键字（用于声明静态成员），不合法。\n• C. student_s：字母+下划线，合法。\n• D. _score：下划线开头+字母，合法。\n【易错点】C# 区分大小写，且关键字不能直接作变量名。" },
+      { id: "S2", type: "single", num: 2, q: "下列选项中，合法的 C# 变量名是（　　）", options: { A: "2num", B: "my-name", C: "count_1", D: "int" }, ans: "C", exp: "【考点】标识符命名规则\n【解析】逐项排查：\n• A. 2num：以数字开头，不合法。\n• B. my-name：包含连字符“-”（会被识别为减号运算符），不合法。\n• C. count_1：字母、下划线、数字组成且非数字开头，合法。\n• D. int：C# 内置数据类型关键字，不合法。" },
+      { id: "S3", type: "single", num: 3, q: "C# 中，下列数据类型占用内存空间最小的是（　　）", options: { A: "byte", B: "short", C: "int", D: "double" }, ans: "A", exp: "【考点】基本数据类型内存大小\n【解析】\n• byte：1 字节（8 位，无符号整数 0~255）\n• short：2 字节（16 位）\n• int：4 字节（32 位）\n• double：8 字节（64 位浮点）\n因此占用空间最小的是 byte。" },
+      { id: "S4", type: "single", num: 4, q: "C# 中，下列数据类型占用内存空间最大的是（　　）", options: { A: "byte", B: "short", C: "int", D: "long" }, ans: "D", exp: "【考点】基本数据类型内存大小\n【解析】\n• byte：1 字节\n• short：2 字节\n• int：4 字节\n• long：8 字节（64 位有符号整数）\n因此占用空间最大的是 long。" },
+      { id: "S5", type: "single", num: 5, q: "C# 中，下列数据类型属于引用类型的是（　　）", options: { A: "int", B: "double", C: "结构类型 struct", D: "字符串 string" }, ans: "D", exp: "【考点】值类型 vs 引用类型\n【解析】\n• 值类型（栈上分配）：int、double、bool、char、struct（结构体）、enum（枚举）。\n• 引用类型（堆上分配，栈上存引用地址）：string（字符串）、class（类）、array（数组）、interface（接口）、delegate（委托）。\n因此选 D。" },
+      { id: "S6", type: "single", num: 6, q: "C# 中，下列数据类型属于值类型的是（　　）", options: { A: "类 class", B: "枚举 enum", C: "字符串 string", D: "数组 array" }, ans: "B", exp: "【考点】值类型 vs 引用类型\n【解析】enum（枚举）底层是整数常量集合，属于值类型；class、string、array 均属于引用类型。因此选 B。" },
+      { id: "S7", type: "single", num: 7, q: "执行语句 int a = 5; int b = ++a * 2; 后，变量 a 和 b 的值分别是（　　）", options: { A: "5，10", B: "6，12", C: "5，12", D: "6，10" }, ans: "B", exp: "【考点】前置自增 ++a 运算顺序\n【解析】++a 是前置自增，“先加后用”：\n1. a 先自增 1：a 从 5 变为 6；\n2. 再用新值参与乘法：b = 6 * 2 = 12。\n最终 a = 6，b = 12。" },
+      { id: "S8", type: "single", num: 8, q: "执行语句 int a = 8; int b = a-- - 2; 后，变量 a 和 b 的值分别是（　　）", options: { A: "8，6", B: "7，6", C: "8，10", D: "7，10" }, ans: "B", exp: "【考点】后置自减 a-- 运算顺序\n【解析】a-- 是后置自减，“先用后减”：\n1. 先用 a 的原值 8 参与减法：b = 8 - 2 = 6；\n2. 然后 a 自减 1：a 从 8 变为 7。\n最终 a = 7，b = 6。" },
+      { id: "S9", type: "single", num: 9, q: "下列代码的运行结果是（　　）\nint a = 3; int b = 8; int c = a > b ? a - b : b - a; Console.WriteLine(c);", options: { A: "-5", B: "11", C: "5", D: "-11" }, ans: "C", exp: "【考点】三元条件运算符 ?: \n【解析】语法为 `条件 ? 表达式1 : 表达式2`。这里 a=3，b=8，条件 `a > b`（3 > 8）为 false，所以执行冒号后面的 `b - a = 8 - 3 = 5`。" },
+      { id: "S10", type: "single", num: 10, q: "C# 中，表达式 5 / 2 的运算结果是（　　）", options: { A: "2.5", B: "2", C: "3", D: "1" }, ans: "B", exp: "【考点】整数除法\n【解析】在 C# 中，两个整数（int）相除执行的是“整数除法”，会直接截断（舍去）小数部分，不进行四舍五入。所以 5 / 2 = 2。若想得到 2.5，应写作 5.0 / 2 或 (double)5 / 2。" },
+      { id: "S11", type: "single", num: 11, q: "执行下列代码，输出结果是（　　）\nstring str = \"Hello World!\"; Console.WriteLine(str.Substring(6, 5));", options: { A: "Hello", B: "orld!", C: "World", D: "World!" }, ans: "C", exp: "【考点】string.Substring(startIndex, length)\n【解析】字符串下标从 0 开始：\nH(0) e(1) l(2) l(3) o(4) ' '(5) W(6) o(7) r(8) l(9) d(10) !(11)\n从索引 6 开始截取 5 个字符，即 W-o-r-l-d，结果为 \"World\"。" },
+      { id: "S12", type: "single", num: 12, q: "执行下列代码，输出结果是（　　）\nstring str = \"C#Program\"; Console.WriteLine(str.Substring(2, 3));", options: { A: "C#P", B: "Pro", C: "rog", D: "#Pr" }, ans: "B", exp: "【考点】string.Substring(startIndex, length)\n【解析】字符串下标：\nC(0) #(1) P(2) r(3) o(4) g(5) r(6) a(7) m(8)\n从索引 2 开始截取 3 个字符，即 P-r-o，结果为 \"Pro\"。" },
+      { id: "S13", type: "single", num: 13, q: "执行下列代码，输出结果是（　　）\nConsole.WriteLine(\"abc\" + 1 + 2);", options: { A: "abc12", B: "abc3", C: "123abc", D: "编译错误" }, ans: "A", exp: "【考点】字符串拼接与 + 运算结合性\n【解析】+ 号从左到右依次计算：\n1. \"abc\" + 1：字符串与整数相加发生拼接，得到 \"abc1\"；\n2. \"abc1\" + 2：再次拼接，得到 \"abc12\"。\n【对比】如果写成 `\"abc\" + (1 + 2)`，结果才是 \"abc3\"。" },
+      { id: "S14", type: "single", num: 14, q: "C# 中，用于获取字符串中字符个数的属性是（　　）", options: { A: "Length", B: "Count", C: "Size", D: "Len" }, ans: "A", exp: "【考点】字符串属性\n【解析】C# 中字符串（string）和数组（Array）都使用 `Length` 属性获取长度/元素个数；集合 List<T> 才使用 `Count` 属性。" },
+      { id: "S15", type: "single", num: 15, q: "执行语句 int[] arr = {1,2,3,4,5}; Console.WriteLine(arr.Length); 输出结果是（　　）", options: { A: "4", B: "5", C: "6", D: "编译错误" }, ans: "B", exp: "【考点】数组 Length 属性\n【解析】`arr` 中有 1, 2, 3, 4, 5 共 5 个元素，所以 `arr.Length` 返回 5（注意：最大下标是 4，但长度是 5）。" },
+      { id: "S16", type: "single", num: 16, q: "执行语句 int[] arr = {1,2,3,4,5}; arr[5] = 6; 会发生的情况是（　　）", options: { A: "数组长度自动扩展为 6，arr[5] 赋值为 6", B: "编译错误，数组长度不可修改", C: "无异常，arr[4] 的值被修改为 6", D: "运行时异常，索引超出数组范围" }, ans: "D", exp: "【考点】数组越界异常\n【解析】长度为 5 的数组合法下标只有 0, 1, 2, 3, 4。编译器不会阻止 `arr[5] = 6` 的语法，但在**运行时**会抛出 `IndexOutOfRangeException`（索引超出数组界限）异常。" },
+      { id: "S17", type: "single", num: 17, q: "下列关于 C# 数组的说法，正确的是（　　）", options: { A: "数组下标从 1 开始", B: "数组的长度可以在运行时动态改变", C: "数组下标从 0 开始，最大下标为 Length-1", D: "同一个数组中各元素的类型可以不同" }, ans: "C", exp: "【考点】数组的基本特征\n【解析】\n• A 错：C# 数组下标从 0 开始。\n• B 错：数组一旦创建，长度固定不可动态改变（动态长度请用 List<T>）。\n• C 对：下标范围 0 ~ Length - 1。\n• D 错：同一数组元素类型必须相同。" },
+      { id: "S18", type: "single", num: 18, q: "下列关于 C# 继承的说法，正确的是（　　）", options: { A: "子类可以通过 base 关键字调用父类的成员", B: "一个类可以同时继承多个父类", C: "子类可以直接访问父类的 private 成员", D: "父类的构造函数不会被子类调用" }, ans: "A", exp: "【考点】继承特性与 base 关键字\n【解析】\n• A 对：子类中使用 `base.成员` 或 `: base(...)` 调用父类成员或构造函数。\n• B 错：C# 类只支持单继承，不能同时继承多个父类。\n• C 错：private 成员只能在当前类内部访问。\n• D 错：创建子类对象时会先自动调用父类构造函数。" },
+      { id: "S19", type: "single", num: 19, q: "C# 中，一个类最多可以直接继承（　　）个父类。", options: { A: "1", B: "2", C: "3", D: "任意多个" }, ans: "A", exp: "【考点】C# 单继承规则\n【解析】C# 中的类采用单继承机制，一个类最多直接继承 1 个父类，但可以同时实现多个接口（用逗号分隔）。" },
+      { id: "S20", type: "single", num: 20, q: "下列关于 C# 接口的描述，正确的是（　　）", options: { A: "接口中可以包含字段", B: "接口可以继承自另一个接口，一个类可以实现多个接口", C: "接口可以被实例化", D: "接口中的所有方法都必须有方法体" }, ans: "B", exp: "【考点】接口（interface）的特性\n【解析】\n• A 错：接口中不能包含实例字段。\n• B 对：接口支持多继承，类支持实现多个接口。\n• C 错：接口不能被 new 直接实例化。\n• D 错：接口中的传统抽象方法不能有方法体（仅声明签名）。" },
+      { id: "S21", type: "single", num: 21, q: "下列关于抽象类的说法，正确的是（　　）", options: { A: "抽象类可以被直接实例化", B: "抽象类中只能包含抽象方法", C: "抽象方法必须声明在抽象类中", D: "抽象方法可以使用 private 修饰" }, ans: "C", exp: "【考点】抽象类与抽象方法\n【解析】\n• A 错：抽象类不能直接实例化。\n• B 错：抽象类既可以有抽象方法，也可以有普通方法、字段、构造函数。\n• C 对：只要类中有抽象方法，该类就必须用 abstract 声明为抽象类。\n• D 错：抽象方法必须被子类重写，不能用 private 修饰。" },
+      { id: "S22", type: "single", num: 22, q: "在派生类中重写父类的虚方法，应使用的关键字是（　　）", options: { A: "new", B: "virtual", C: "override", D: "sealed" }, ans: "C", exp: "【考点】虚方法重写\n【解析】父类用 `virtual`（或 `abstract`）声明方法，派生类重写该方法时必须使用 `override` 关键字。`new` 只是隐藏父类方法，不是重写。" },
+      { id: "S23", type: "single", num: 23, q: "若希望父类中的某个方法能够在子类中被重写，则该方法应使用（　　）关键字修饰。", options: { A: "override", B: "virtual", C: "abstract", D: "static" }, ans: "B", exp: "【考点】虚方法声明\n【解析】父类中希望允许子类重写（且父类本身提供默认实现）的方法，应使用 `virtual` 修饰。" },
+      { id: "S24", type: "single", num: 24, q: "下列情形中，属于方法重载的是（　　）", options: { A: "方法名相同，参数列表不同", B: "方法名相同，返回值类型不同", C: "方法名不同，参数列表相同", D: "方法名相同，访问修饰符不同" }, ans: "A", exp: "【考点】方法重载（Overload）\n【解析】方法重载要求在同一个类中：**方法名相同，参数列表不同**（参数的个数、类型或顺序至少有一项不同）。返回值类型和访问修饰符不同不能构成重载。" },
+      { id: "S25", type: "single", num: 25, q: "下列关于构造函数的说法，正确的是（　　）", options: { A: "构造函数必须指定返回值类型", B: "构造函数名与类名相同，且没有返回值类型", C: "一个类只能定义一个构造函数", D: "构造函数不能被重载" }, ans: "B", exp: "【考点】构造函数\n【解析】构造函数的特征：\n1. 方法名必须与类名完全相同；\n2. 没有返回值类型（连 `void` 都不能写）；\n3. 可以定义多个（支持重载），用于在 new 创建对象时初始化。" },
+      { id: "S26", type: "single", num: 26, q: "C# 中，用 static 修饰的成员（　　）", options: { A: "属于类的实例，必须通过对象访问", B: "属于类本身，可以通过类名直接访问", C: "只能在构造函数中访问", D: "必须使用 this 关键字访问" }, ans: "B", exp: "【考点】static 静态成员\n【解析】static 修饰的成员属于**类本身**，而不是某个具体对象。访问时直接使用 `类名.成员名`，不能用 `this` 访问。" },
+      { id: "S27", type: "single", num: 27, q: "下列关于多态的说法，正确的是（　　）", options: { A: "多态是指同一操作作用于不同对象时产生不同的行为", B: "多态只能通过方法重载实现", C: "多态与继承无关", D: "实现多态要求各方法名互不相同" }, ans: "A", exp: "【考点】多态的概念\n【解析】多态的核心含义就是“同一操作作用于不同对象时，产生不同的执行结果/行为”。C# 中既可以通过方法重载实现编译时多态，也可以通过继承+虚方法重写实现运行时多态。" },
+      { id: "S28", type: "single", num: 28, q: "File 类的（　　）静态方法用于创建指定的文件并返回一个 FileStream 对象，若文件已存在则将其覆盖。", options: { A: "Open", B: "Create", C: "Exists", D: "Delete" }, ans: "B", exp: "【考点】System.IO.File 类常用静态方法\n【解析】\n• File.Create(path)：创建或覆盖文件并返回 FileStream。\n• File.Open：打开已有文件。\n• File.Exists：判断文件是否存在（返回 bool）。\n• File.Delete：删除文件。" },
+      { id: "S29", type: "single", num: 29, q: "在 ADO.NET 的 4 个核心对象中，用于建立与数据库连接的对象是（　　）", options: { A: "Connection", B: "Command", C: "DataReader", D: "DataAdapter" }, ans: "A", exp: "【考点】ADO.NET 四大核心对象\n【解析】\n• Connection：建立和管理数据库连接。\n• Command：执行 SQL 命令或存储过程。\n• DataReader：只进、只读地高效读取查询结果。\n• DataAdapter：充当数据库与 DataSet 之间的桥梁。" },
+      { id: "S30", type: "single", num: 30, q: "C# 中，用于捕获并处理异常的语句结构是（　　）", options: { A: "if…else", B: "switch…case", C: "try…catch", D: "do…while" }, ans: "C", exp: "【考点】异常处理\n【解析】`try { 可能出错的代码 } catch (Exception ex) { 异常处理 } finally { 无论是否异常都执行 }` 是 C# 标准的异常捕获处理结构。" },
+
+      // 二、填空题（1-23，共30空）
+      { id: "F1", type: "fill", num: 1, q: "C# 类型转换有两种方式，分别为 ____________（1） 和 ____________（2）。", blanks: [{ label: "空(1)", ans: ["隐式类型转换", "隐式转换", "自动类型转换"] }, { label: "空(2)", ans: ["显式类型转换", "显式转换", "强制类型转换"] }], exp: "【参考答案】（1）隐式转换（或隐式类型转换）；（2）显式转换（或显式类型转换/强制类型转换）。\n【解析】小范围转大范围自动完成叫隐式转换（如 int → double）；大范围转小范围需要强转叫显式转换（如 (int)3.14）。" },
+      { id: "F2", type: "fill", num: 2, q: "面向对象的三大特征是 ____________（3）、继承和 ____________（4）。", blanks: [{ label: "空(3)", ans: ["封装"] }, { label: "空(4)", ans: ["多态"] }], exp: "【参考答案】（3）封装；（4）多态。\n【解析】面向对象编程（OOP）的三大基本特征是：封装、继承、多态。" },
+      { id: "F3", type: "fill", num: 3, q: "抽象方法必须声明在 ____________（5） 类中；密封方法使用 ____________（6） 关键字修饰，不能被重写。", blanks: [{ label: "空(5)", ans: ["抽象", "abstract"] }, { label: "空(6)", ans: ["sealed"] }], exp: "【参考答案】（5）抽象；（6）sealed。\n【解析】抽象方法没有方法体，只能放在抽象类（abstract class）中；sealed override 修饰的方法不能再被后续子类重写。" },
+      { id: "F4", type: "fill", num: 4, q: "接口中成员的默认访问修饰符是 public；实现接口的类必须 ____________（7） 接口中的所有抽象方法。", blanks: [{ label: "空(7)", ans: ["实现"] }], exp: "【参考答案】（7）实现。\n【解析】类实现接口时，必须实现接口中声明的全部抽象成员，且访问修饰符通常为 public。" },
+      { id: "F5", type: "fill", num: 5, q: "字符串的 ____________（8） 方法用于判断字符串是否包含指定的子串。", blanks: [{ label: "空(8)", ans: ["Contains"] }], exp: "【参考答案】（8）Contains。\n【解析】例如 `\"Hello World\".Contains(\"World\")` 返回 true。" },
+      { id: "F6", type: "fill", num: 6, q: "字符串的 ____________（9） 属性用于获取字符串中字符的个数。", blanks: [{ label: "空(9)", ans: ["Length"] }], exp: "【参考答案】（9）Length。\n【解析】注意首字母大写：`str.Length`。" },
+      { id: "F7", type: "fill", num: 7, q: "File 类的 ____________（10） 静态方法用于创建指定的文件并返回一个 FileStream 对象，如果指定文件已经存在，则将其覆盖。", blanks: [{ label: "空(10)", ans: ["Create"] }], exp: "【参考答案】（10）Create。\n【解析】与单选题第 28 题考点一致：`File.Create(path)`。" },
+      { id: "F8", type: "fill", num: 8, q: "ADO.NET 数据程序提供了 4 个核心对象，分别是 ____________（11）、Command、DataReader 和 DataAdapter 对象。", blanks: [{ label: "空(11)", ans: ["Connection"] }], exp: "【参考答案】（11）Connection。\n【解析】Connection 用于建立数据库连接，是后续 Command 等对象执行的前提。" },
+      { id: "F9", type: "fill", num: 9, q: "C# 中，类的成员（字段、方法等）默认的访问修饰符是 ____________（12）。", blanks: [{ label: "空(12)", ans: ["private"] }], exp: "【参考答案】（12）private。\n【解析】类本身默认是 internal，而类内部的成员（字段、方法等）默认是 private。" },
+      { id: "F10", type: "fill", num: 10, q: "在派生类中，可以使用 ____________（13） 关键字调用父类的成员；在类内部，可以使用 ____________（14） 关键字引用当前对象。", blanks: [{ label: "空(13)", ans: ["base"] }, { label: "空(14)", ans: ["this"] }], exp: "【参考答案】（13）base；（14）this。\n【解析】记忆口诀：调用父类用 `base`，引用自身（当前实例）用 `this`。" },
+      { id: "F11", type: "fill", num: 11, q: "若要使父类的方法能够被子类重写，父类方法必须使用 ____________（15） 关键字修饰；子类重写该方法时必须使用 ____________（16） 关键字。", blanks: [{ label: "空(15)", ans: ["virtual"] }, { label: "空(16)", ans: ["override"] }], exp: "【参考答案】（15）virtual；（16）override。\n【解析】C# 多态的固定搭配：父类 `virtual` ↔ 子类 `override`。" },
+      { id: "F12", type: "fill", num: 12, q: "使用 ____________（17） 语句可以自动释放实现了 IDisposable 接口的对象资源。", blanks: [{ label: "空(17)", ans: ["using"] }], exp: "【参考答案】（17）using。\n【解析】`using (var fs = File.Create(...)) { ... }` 离开作用域时会自动调用 Dispose() 释放文件流/数据库连接等非托管资源。" },
+      { id: "F13", type: "fill", num: 13, q: "C# 中用于捕获并处理异常的语句结构是 ____________（18）…catch…finally。", blanks: [{ label: "空(18)", ans: ["try"] }], exp: "【参考答案】（18）try。\n【解析】try 块放置可能产生异常的语句。" },
+      { id: "F14", type: "fill", num: 14, q: "数组的 ____________（19） 属性用于获取数组中元素的个数。", blanks: [{ label: "空(19)", ans: ["Length"] }], exp: "【参考答案】（19）Length。\n【解析】与字符串相同，使用 `arr.Length`。" },
+      { id: "F15", type: "fill", num: 15, q: "类中与类名相同、没有返回值类型的方法称为 ____________（20），它用于在创建对象时初始化对象。", blanks: [{ label: "空(20)", ans: ["构造函数", "构造方法"] }], exp: "【参考答案】（20）构造函数（或构造方法）。\n【解析】对象通过 `new 类名()` 创建时会自动执行构造函数。" },
+      { id: "F16", type: "fill", num: 16, q: "包含抽象方法的类必须使用 ____________（21） 关键字声明为抽象类，抽象类不能被 ____________（22）。", blanks: [{ label: "空(21)", ans: ["abstract"] }, { label: "空(22)", ans: ["实例化", "直接实例化"] }], exp: "【参考答案】（21）abstract；（22）实例化。" },
+      { id: "F17", type: "fill", num: 17, q: "C# 中实现多态的方式主要有两种：方法 ____________（23）（编译时多态）和方法重写（运行时多态）。", blanks: [{ label: "空(23)", ans: ["重载"] }], exp: "【参考答案】（23）重载。\n【解析】方法重载（Overload）在编译阶段决定调用哪个版本；方法重写（Override）在运行阶段动态绑定。" },
+      { id: "F18", type: "fill", num: 18, q: "从控制台读取一行输入应使用 ____________（24） 方法；向控制台输出一行内容应使用 Console.WriteLine 方法。", blanks: [{ label: "空(24)", ans: ["Console.ReadLine", "Console.ReadLine()"] }], exp: "【参考答案】（24）Console.ReadLine。\n【解析】返回值是 string 类型。" },
+      { id: "F19", type: "fill", num: 19, q: "在 switch 语句中，每个 case 分支执行完后通常使用 ____________（25） 语句跳出 switch 结构。", blanks: [{ label: "空(25)", ans: ["break"] }], exp: "【参考答案】（25）break。\n【解析】C# 不允许非空 case 分支隐式贯穿到下一个 case，通常用 break 结束分支。" },
+      { id: "F20", type: "fill", num: 20, q: "循环结构中，____________（26） 循环先执行循环体再判断循环条件，因此循环体至少执行一次。", blanks: [{ label: "空(26)", ans: ["do…while", "do-while", "do while", "do...while"] }], exp: "【参考答案】（26）do…while。\n【解析】while 是“先判断后执行”（可能 0 次），do…while 是“先执行后判断”（至少 1 次）。" },
+      { id: "F21", type: "fill", num: 21, q: "定义常量使用 ____________（27） 关键字，常量在定义时必须赋值，且其值在程序运行过程中不能修改。", blanks: [{ label: "空(27)", ans: ["const"] }], exp: "【参考答案】（27）const。" },
+      { id: "F22", type: "fill", num: 22, q: "枚举使用 ____________（28） 关键字定义，其第一个成员的默认值为 ____________（29）。", blanks: [{ label: "空(28)", ans: ["enum"] }, { label: "空(29)", ans: ["0"] }], exp: "【参考答案】（28）enum；（29）0。\n【解析】未显式赋值时，枚举成员从 0 开始依次递增（0, 1, 2...）。" },
+      { id: "F23", type: "fill", num: 23, q: "在 Windows 窗体应用中，窗体标题栏上显示的文字由窗体的 ____________（30） 属性设置。", blanks: [{ label: "空(30)", ans: ["Text"] }], exp: "【参考答案】（30）Text。\n【解析】注意区分：`Text` 是显示在标题栏上的文字，`Name` 是代码中引用窗体的名称。" },
+
+      // 三、判断题（1-20）
+      { id: "T1", type: "tf", num: 1, q: "C# 中，变量名可以以数字开头。", ans: "F", exp: "【判断】错误（F）\n【解析】C# 变量名不能以数字开头，必须以字母、下划线（或 @）开头。" },
+      { id: "T2", type: "tf", num: 2, q: "C# 中，int 是值类型，string 是引用类型。", ans: "T", exp: "【判断】正确（T）\n【解析】int 直接存数值（值类型），string 存对象引用（引用类型）。" },
+      { id: "T3", type: "tf", num: 3, q: "C# 中，同一个数组中所有元素的类型必须相同。", ans: "T", exp: "【判断】正确（T）\n【解析】数组是同类型元素的集合。" },
+      { id: "T4", type: "tf", num: 4, q: "数组的下标从 0 开始，因此长度为 5 的数组其最大下标是 5。", ans: "F", exp: "【判断】错误（F）\n【解析】下标从 0 开始，长度为 5 的数组下标为 0, 1, 2, 3, 4，最大下标是 Length - 1 = 4。" },
+      { id: "T5", type: "tf", num: 5, q: "使用 using 语句可以自动释放实现了 IDisposable 接口的对象资源。", ans: "T", exp: "【判断】正确（T）\n【解析】using 代码块结束后会自动调用对象的 Dispose() 方法。" },
+      { id: "T6", type: "tf", num: 6, q: "static 关键字修饰的方法可以直接访问类中的非 static 成员。", ans: "F", exp: "【判断】错误（F）\n【解析】静态方法属于类本身，执行时不依赖具体对象实例，因此不能直接访问非静态（实例）成员。" },
+      { id: "T7", type: "tf", num: 7, q: "一个类可以同时实现多个接口，接口之间用逗号分隔。", ans: "T", exp: "【判断】正确（T）\n【解析】如 `class MyClass : IShape, IComparable { }`。" },
+      { id: "T8", type: "tf", num: 8, q: "窗体应用中，窗体的 Text 属性是窗体应用的唯一标识，因此同一项目下各窗体的 Text 属性必须唯一。", ans: "F", exp: "【判断】错误（F）\n【解析】`Text` 只是标题栏显示的文字，可以重复；窗体类名/`Name` 才是程序中的标识。" },
+      { id: "T9", type: "tf", num: 9, q: "C# 中，一个类只能有一个父类，但一个父类可以有多个子类。", ans: "T", exp: "【判断】正确（T）\n【解析】C# 支持单继承树结构，一个父类可以派生出多个子类。" },
+      { id: "T10", type: "tf", num: 10, q: "C# 中，子类可以继承父类的私有成员。", ans: "F", exp: "【判断】错误（F）\n【解析】期末考试口径下，父类的 private（私有）成员不能被子类直接继承和访问。" },
+      { id: "T11", type: "tf", num: 11, q: "抽象类可以被直接实例化。", ans: "F", exp: "【判断】错误（F）\n【解析】abstract 抽象类不能用 new 直接创建对象，只能被子类继承。" },
+      { id: "T12", type: "tf", num: 12, q: "接口可以被类实现，也可以被另一个接口继承。", ans: "T", exp: "【判断】正确（T）\n【解析】接口之间使用冒号 `:` 实现继承关系。" },
+      { id: "T13", type: "tf", num: 13, q: "在派生类中重写父类的虚方法时，子类方法必须使用 override 关键字。", ans: "T", exp: "【判断】正确（T）\n【解析】必须使用 `override` 才能构成运行时多态重写。" },
+      { id: "T14", type: "tf", num: 14, q: "方法重载要求方法名相同、参数列表不同，与返回值类型无关。", ans: "T", exp: "【判断】正确（T）\n【解析】仅返回值类型不同不能构成方法重载。" },
+      { id: "T15", type: "tf", num: 15, q: "构造函数没有返回值类型，其名称必须与类名相同。", ans: "T", exp: "【判断】正确（T）\n【解析】构造函数不能写返回值类型（连 void 也不能写）。" },
+      { id: "T16", type: "tf", num: 16, q: "使用 sealed 修饰的类可以被其他类继承。", ans: "F", exp: "【判断】错误（F）\n【解析】sealed 表示“密封类”，专门用于禁止其他类继承它。" },
+      { id: "T17", type: "tf", num: 17, q: "const 修饰的常量在程序运行过程中可以被修改。", ans: "F", exp: "【判断】错误（F）\n【解析】const 常量在定义时必须赋值，运行过程中绝对不能修改。" },
+      { id: "T18", type: "tf", num: 18, q: "do…while 循环的循环体至少会执行一次。", ans: "T", exp: "【判断】正确（T）\n【解析】因为先执行循环体，最后才判断 while 条件。" },
+      { id: "T19", type: "tf", num: 19, q: "break 语句只能用于循环结构中，不能用于 switch 结构。", ans: "F", exp: "【判断】错误（F）\n【解析】break 既可以用于跳出循环（for/while/do-while），也可以用于跳出 switch 语句。" },
+      { id: "T20", type: "tf", num: 20, q: "C# 中，字符串是引用类型，但其值在创建后不能改变。", ans: "T", exp: "【判断】正确（T）\n【解析】string 是引用类型且具有不可变性（immutable），每次修改字符串实际上都是创建了新字符串对象。" }
+    ];
+
+    const STORAGE_KEY = "csharp_exam_2026_cycle_v2";
+    const QUESTION_MAP = Object.create(null);
+    QUESTIONS.forEach(q => { QUESTION_MAP[q.id] = q; });
+
+    let state = {
+      filter: "all",
+      showAll: false,
+      round: 1,
+      queueIds: QUESTIONS.map(q => q.id),
+      queueIndex: 0,
+      nextRoundIds: [],
+      mastered: {},
+      wrongCount: {},
+      answers: {},
+      submitted: {}
+    };
+    let activePage = "quiz";
+    let thumbsDirty = true;
+    let saveTimer = null;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && Array.isArray(saved.queueIds)) {
+        state = Object.assign(state, saved);
+      }
+    } catch (e) {}
+
+    function saveStateNow() {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const st = document.getElementById("saveStatus");
+        if (st) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          const ss = String(now.getSeconds()).padStart(2, "0");
+          st.style.color = "#16a34a";
+          st.textContent = `● 已自动保存 (${hh}:${mm}:${ss})`;
+        }
+      } catch (e) {
+        const st = document.getElementById("saveStatus");
+        if (st) {
+          st.style.color = "#d97706";
+          st.textContent = "● 本地保存受限，请点「保存进度」";
+        }
+      }
+    }
+
+    function saveState() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveStateNow, 180);
+    }
+
+    function downloadJsonBackup() {
+      const payload = {
+        app: "csharp_exam_practice",
+        version: 2,
+        savedAt: new Date().toISOString(),
+        state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.download = `csharp_exam_progress_${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showBanner("已下载进度存档文件（.json），下次点「恢复进度」即可续刷！", "ok");
+    }
+
+    function importJsonBackup(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const loaded = parsed && parsed.state ? parsed.state : parsed;
+          if (!loaded || !Array.isArray(loaded.queueIds)) {
+            showBanner("存档文件格式不正确，请选择本刷题器导出的 .json 文件。", "warn");
+            return;
+          }
+          state = Object.assign({
+            filter: "all",
+            showAll: false,
+            round: 1,
+            queueIds: QUESTIONS.map(q => q.id),
+            queueIndex: 0,
+            nextRoundIds: [],
+            mastered: {},
+            wrongCount: {},
+            answers: {},
+            submitted: {}
+          }, loaded);
+          saveStateNow();
+          render();
+          showBanner(`已成功恢复进度：第 ${state.round} 轮 · 第 ${state.queueIndex + 1} 题！`, "ok");
+        } catch (err) {
+          showBanner("读取存档失败：文件不是有效的 JSON 格式。", "warn");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function getFiltered() {
+      return state.filter === "all" ? QUESTIONS : QUESTIONS.filter(q => q.type === state.filter);
+    }
+
+    function getById(id) {
+      return QUESTION_MAP[id];
+    }
+
+    function initCycle() {
+      const list = getFiltered();
+      state.round = 1;
+      state.queueIds = list.map(q => q.id);
+      state.queueIndex = 0;
+      state.nextRoundIds = [];
+      state.answers = {};
+      state.submitted = {};
+      saveState();
+    }
+
+    function normalize(s) {
+      return String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/\.{3}|…/g, "...");
+    }
+
+    function isCorrect(q) {
+      const ans = state.answers[q.id];
+      if (q.type === "single" || q.type === "tf") return ans === q.ans;
+      if (q.type === "fill") {
+        if (!Array.isArray(ans)) return false;
+        return q.blanks.every((b, i) => {
+          const uv = normalize(ans[i]);
+          return uv && b.ans.some(valid => normalize(valid) === uv);
+        });
+      }
+      return false;
+    }
+
+    function showBanner(msg, tone) {
+      const el = document.getElementById("toastBanner");
+      el.className = "toast-banner show " + (tone || "info");
+      el.textContent = msg;
+    }
+
+    function hideBanner() {
+      document.getElementById("toastBanner").className = "toast-banner";
+    }
+
+    function renderThumbnails(filtered) {
+      const grid = document.getElementById("thumbGrid");
+      if (!grid) return;
+      const frag = document.createDocumentFragment();
+      const nextRoundSet = new Set(state.nextRoundIds);
+      const currentId = !state.showAll ? state.queueIds[state.queueIndex] : null;
+      filtered.forEach(q => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "thumb-btn";
+        if (state.mastered[q.id]) {
+          btn.classList.add("mastered");
+        } else if (nextRoundSet.has(q.id) || (state.wrongCount[q.id] || 0) > 0) {
+          btn.classList.add("wrong");
+        }
+        if (q.id === currentId) {
+          btn.classList.add("current");
+        }
+        const shortType = q.type === "single" ? "单" : q.type === "fill" ? "填" : "判";
+        btn.textContent = `${shortType}${q.num}`;
+        const statusText = state.mastered[q.id]
+          ? "已掌握"
+          : (state.wrongCount[q.id] ? `待重刷（曾错${state.wrongCount[q.id]}次）` : "未做");
+        btn.title = `${shortType}选/题 #${q.num} · ${statusText}`;
+        btn.addEventListener("click", () => {
+          jumpToQuestion(q.id);
+        });
+        frag.appendChild(btn);
+      });
+      grid.innerHTML = "";
+      grid.appendChild(frag);
+    }
+
+    function getMistakeQuestions() {
+      return QUESTIONS
+        .filter(q => (state.wrongCount[q.id] || 0) > 0)
+        .sort((a, b) => (state.wrongCount[b.id] || 0) - (state.wrongCount[a.id] || 0));
+    }
+
+    function renderMistakes() {
+      const listEl = document.getElementById("mistakeList");
+      const summaryEl = document.getElementById("mistakeSummary");
+      const startBtn = document.getElementById("startMistakeReviewBtn");
+      if (!listEl || !summaryEl || !startBtn) return;
+
+      const mistakes = getMistakeQuestions();
+      const severeCount = mistakes.filter(q => (state.wrongCount[q.id] || 0) > 2).length;
+      startBtn.disabled = mistakes.length === 0;
+
+      if (mistakes.length === 0) {
+        summaryEl.textContent = "当前还没有错题记录。";
+        listEl.innerHTML = `<div class="mistake-empty">刷题时答错或标记「不会」的题目会自动汇总到这里。</div>`;
+        return;
+      }
+
+      summaryEl.textContent = `共 ${mistakes.length} 道易错题，其中高频易错（>2次） ${severeCount} 道（已按错误次数从高到低排序）：`;
+      const frag = document.createDocumentFragment();
+      mistakes.forEach(q => {
+        const cnt = state.wrongCount[q.id] || 0;
+        const isSevere = cnt > 2;
+        const row = document.createElement("div");
+        row.className = "mistake-item" + (isSevere ? " severe" : "");
+
+        const badge = document.createElement("span");
+        badge.className = "mistake-badge" + (isSevere ? " severe" : "");
+        badge.textContent = isSevere ? `🔥 高频 · 错${cnt}次` : `错${cnt}次`;
+
+        const text = document.createElement("div");
+        text.className = "mistake-text";
+        const typeText = q.type === "single" ? `单选#${q.num}` : q.type === "fill" ? `填空#${q.num}` : `判断#${q.num}`;
+        text.textContent = `[${typeText}] ${q.q.replace(/\s+/g, " ")}`;
+
+        row.appendChild(badge);
+        row.appendChild(text);
+        row.addEventListener("click", () => jumpToQuestion(q.id));
+        frag.appendChild(row);
+      });
+      listEl.innerHTML = "";
+      listEl.appendChild(frag);
+    }
+
+    function render() {
+      const filtered = getFiltered();
+      const masteredInFilter = filtered.filter(q => state.mastered[q.id]).length;
+      const isFinished = !state.showAll && filtered.length > 0 && state.queueIds.length === 0;
+
+      document.querySelectorAll("#filterTabs button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === state.filter);
+      });
+      document.getElementById("toggleViewBtn").textContent = state.showAll ? "返回循环刷题" : "查看全部题目";
+
+      const batchInfo = document.getElementById("batchInfo");
+      if (state.showAll) {
+        batchInfo.textContent = `全部展开（共 ${filtered.length} 题）`;
+      } else if (isFinished) {
+        batchInfo.textContent = `🎉 全部通关（共 ${state.round} 轮）`;
+      } else {
+        batchInfo.textContent = `第 ${state.round} 轮 · 第 ${state.queueIndex + 1} / ${state.queueIds.length} 题`;
+      }
+      document.getElementById("masteryInfo").textContent =
+        `已掌握 ${masteredInFilter} / ${filtered.length} · 待重刷 ${state.nextRoundIds.length}`;
+      document.getElementById("progressBar").style.width =
+        `${filtered.length ? Math.round((masteredInFilter / filtered.length) * 100) : 0}%`;
+
+      document.getElementById("prevBtn").disabled = state.showAll || isFinished || state.queueIndex <= 0;
+      const isLast = !state.showAll && state.queueIndex >= state.queueIds.length - 1;
+      document.getElementById("nextBtn").textContent =
+        isLast && state.nextRoundIds.length > 0 ? "进入下一轮重刷 →" : "下一题 →";
+      document.getElementById("nextBtn").disabled = state.showAll || isFinished;
+      document.getElementById("dontKnowBtn").disabled = state.showAll || isFinished;
+      document.getElementById("submitBtn").disabled = isFinished;
+      document.getElementById("actionBar").style.display = isFinished ? "none" : "flex";
+
+      const listEl = document.getElementById("questionList");
+      listEl.innerHTML = "";
+
+      if (isFinished) {
+        const done = document.createElement("div");
+        done.className = "done-card";
+        done.innerHTML = `
+          <div style="font-size:42px;margin-bottom:8px;">🏆</div>
+          <h2 style="margin:0 0 8px;color:#15803d;">恭喜！当前题库已全部答对掌握</h2>
+          <p style="margin:0 0 20px;color:#4b5563;font-size:14px;">共循环 ${state.round} 轮，掌握全部 ${filtered.length} 道题。</p>
+          <button type="button" class="primary" id="restartCycleBtn">重新开始循环</button>
+        `;
+        listEl.appendChild(done);
+        document.getElementById("restartCycleBtn").addEventListener("click", () => {
+          filtered.forEach(q => {
+            delete state.mastered[q.id];
+            delete state.wrongCount[q.id];
+          });
+          initCycle();
+          hideBanner();
+          render();
+        });
+        thumbsDirty = true;
+        if (activePage === "controls") {
+          renderThumbnails(filtered);
+          renderMistakes();
+          thumbsDirty = false;
+        }
+        return;
+      }
+
+      const currentQuestions = state.showAll
+        ? filtered
+        : [getById(state.queueIds[state.queueIndex])].filter(Boolean);
+
+      currentQuestions.forEach(q => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        const isSub = !!state.submitted[q.id];
+        const ok = isSub && isCorrect(q);
+        const typeLabel = q.type === "single" ? `单选 #${q.num}` : q.type === "fill" ? `填空 #${q.num}` : `判断 #${q.num}`;
+        const badgeCls = q.type === "fill" ? "badge fill" : q.type === "tf" ? "badge tf" : "badge";
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        const badges = document.createElement("div");
+        badges.className = "q-badges";
+        badges.innerHTML = `<span class="${badgeCls}">${typeLabel}</span>` +
+          (state.wrongCount[q.id] ? `<span class="badge wrong-cnt">曾错 ${state.wrongCount[q.id]} 次</span>` : "");
+        const status = document.createElement("span");
+        status.className = "status-pill " + (isSub ? (ok ? "ok" : "err") : "idle");
+        status.textContent = isSub ? (ok ? "✓ 已掌握" : "✕ 稍后重刷") : "未提交";
+        meta.appendChild(badges);
+        meta.appendChild(status);
+        card.appendChild(meta);
+
+        const title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = q.q;
+        card.appendChild(title);
+
+        if (q.type === "single") {
+          const opts = document.createElement("div");
+          opts.className = "options";
+          ["A", "B", "C", "D"].forEach(k => {
+            const lbl = document.createElement("label");
+            lbl.className = "opt";
+            const checked = state.answers[q.id] === k;
+            if (checked && !isSub) lbl.classList.add("selected");
+            if (isSub) {
+              if (k === q.ans) lbl.classList.add("correct");
+              else if (checked) lbl.classList.add("wrong");
+            }
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = `q_${q.id}`;
+            input.value = k;
+            input.checked = checked;
+            input.disabled = isSub;
+            input.addEventListener("change", () => {
+              state.answers[q.id] = k;
+              saveState();
+              opts.querySelectorAll("label.opt").forEach(l => l.classList.remove("selected"));
+              lbl.classList.add("selected");
+            });
+            const span = document.createElement("span");
+            span.textContent = `${k}. ${q.options[k]}`;
+            lbl.appendChild(input);
+            lbl.appendChild(span);
+            opts.appendChild(lbl);
+          });
+          card.appendChild(opts);
+        } else if (q.type === "tf") {
+          const row = document.createElement("div");
+          row.className = "tf-row";
+          [{ k: "T", t: "T（正确）" }, { k: "F", t: "F（错误）" }].forEach(item => {
+            const lbl = document.createElement("label");
+            lbl.className = "opt";
+            const checked = state.answers[q.id] === item.k;
+            if (checked && !isSub) lbl.classList.add("selected");
+            if (isSub) {
+              if (item.k === q.ans) lbl.classList.add("correct");
+              else if (checked) lbl.classList.add("wrong");
+            }
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = `q_${q.id}`;
+            input.value = item.k;
+            input.checked = checked;
+            input.disabled = isSub;
+            input.addEventListener("change", () => {
+              state.answers[q.id] = item.k;
+              saveState();
+              row.querySelectorAll("label.opt").forEach(l => l.classList.remove("selected"));
+              lbl.classList.add("selected");
+            });
+            const span = document.createElement("span");
+            span.textContent = item.t;
+            lbl.appendChild(input);
+            lbl.appendChild(span);
+            row.appendChild(lbl);
+          });
+          card.appendChild(row);
+        } else if (q.type === "fill") {
+          const grid = document.createElement("div");
+          grid.className = "fill-grid";
+          const arr = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : q.blanks.map(() => "");
+          q.blanks.forEach((b, idx) => {
+            const item = document.createElement("div");
+            item.className = "fill-item";
+            const lbl = document.createElement("label");
+            lbl.textContent = b.label;
+            const input = document.createElement("input");
+            input.type = "text";
+            input.placeholder = `请输入${b.label}答案`;
+            input.value = arr[idx] || "";
+            input.disabled = isSub;
+            if (isSub) {
+              const uv = normalize(arr[idx]);
+              const bOk = uv && b.ans.some(valid => normalize(valid) === uv);
+              input.classList.add(bOk ? "is-ok" : "is-err");
+            }
+            input.addEventListener("input", e => {
+              if (!Array.isArray(state.answers[q.id])) state.answers[q.id] = q.blanks.map(() => "");
+              state.answers[q.id][idx] = e.target.value;
+              saveState();
+            });
+            item.appendChild(lbl);
+            item.appendChild(input);
+            grid.appendChild(item);
+          });
+          card.appendChild(grid);
+        }
+
+        if (isSub) {
+          const res = document.createElement("div");
+          res.className = "result-box " + (ok ? "ok" : "err");
+          const rightText = q.type === "fill" ? q.blanks.map(b => b.ans[0]).join(" / ") : q.ans;
+          res.innerHTML = `<div class="result-title">${ok ? "✅ 回答正确！已移出待重刷队列" : `❌ 回答有误（正确答案：${rightText}）· 已加入下一轮重刷`}</div><div></div>`;
+          res.lastChild.textContent = q.exp;
+          card.appendChild(res);
+        }
+
+        listEl.appendChild(card);
+      });
+
+      thumbsDirty = true;
+      if (activePage === "controls") {
+        renderThumbnails(filtered);
+        renderMistakes();
+        thumbsDirty = false;
+      }
+    }
+
+    function jumpToQuestion(qId) {
+      const idx = state.queueIds.indexOf(qId);
+      if (idx !== -1) {
+        state.showAll = false;
+        state.queueIndex = idx;
+      } else {
+        state.showAll = false;
+        state.queueIds.unshift(qId);
+        state.queueIndex = 0;
+      }
+      saveState();
+      hideBanner();
+      render();
+      switchPage("quiz");
+    }
+
+    function markDontKnow(q) {
+      if (!q) return;
+      state.submitted[q.id] = true;
+      delete state.mastered[q.id];
+      state.wrongCount[q.id] = (state.wrongCount[q.id] || 0) + 1;
+      if (!state.nextRoundIds.includes(q.id)) state.nextRoundIds.push(q.id);
+      saveState();
+      render();
+      showBanner("已标记为「不会」并加入下一轮重刷，请查看下方正确答案与详细解析。", "warn");
+    }
+
+    function switchPage(pageName) {
+      activePage = pageName;
+      document.querySelectorAll(".page-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.page === pageName);
+      });
+      document.getElementById("pageQuiz").classList.toggle("active", pageName === "quiz");
+      document.getElementById("pageControls").classList.toggle("active", pageName === "controls");
+      if (pageName === "controls" && thumbsDirty) {
+        renderThumbnails(getFiltered());
+        renderMistakes();
+        thumbsDirty = false;
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    document.getElementById("dontKnowBtn").addEventListener("click", () => {
+      const q = getById(state.queueIds[state.queueIndex]);
+      markDontKnow(q);
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const list = state.showAll
+        ? getFiltered()
+        : [getById(state.queueIds[state.queueIndex])].filter(Boolean);
+      let okCount = 0;
+      list.forEach(q => {
+        state.submitted[q.id] = true;
+        if (isCorrect(q)) {
+          okCount++;
+          state.mastered[q.id] = true;
+          state.nextRoundIds = state.nextRoundIds.filter(id => id !== q.id);
+        } else {
+          delete state.mastered[q.id];
+          state.wrongCount[q.id] = (state.wrongCount[q.id] || 0) + 1;
+          if (!state.nextRoundIds.includes(q.id)) state.nextRoundIds.push(q.id);
+        }
+      });
+      saveState();
+      render();
+      if (list.length === 1) {
+        showBanner(okCount === 1 ? "答对了！本题已标记为「已掌握」。" : "答错了！已加入下一轮错题循环，请看下方详细解析。", okCount === 1 ? "ok" : "warn");
+      } else {
+        showBanner(`已提交 ${list.length} 题：答对 ${okCount} 题。`, okCount === list.length ? "ok" : "warn");
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (state.queueIndex > 0) {
+        state.queueIndex--;
+        saveState();
+        hideBanner();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (state.queueIndex < state.queueIds.length - 1) {
+        state.queueIndex++;
+        saveState();
+        hideBanner();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (state.nextRoundIds.length > 0) {
+        state.round++;
+        state.queueIds = [...state.nextRoundIds];
+        state.nextRoundIds = [];
+        state.queueIndex = 0;
+        state.queueIds.forEach(id => {
+          delete state.answers[id];
+          delete state.submitted[id];
+        });
+        saveState();
+        render();
+        showBanner(`第 ${state.round - 1} 轮已完成！自动开启第 ${state.round} 轮，重刷 ${state.queueIds.length} 道错题。`, "info");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        state.queueIds = [];
+        state.queueIndex = 0;
+        saveState();
+        hideBanner();
+        render();
+      }
+    });
+
+    document.querySelectorAll("#filterTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        initCycle();
+        hideBanner();
+        render();
+      });
+    });
+
+    document.querySelectorAll(".page-tab").forEach(tab => {
+      tab.addEventListener("click", () => switchPage(tab.dataset.page));
+    });
+
+    document.getElementById("toggleViewBtn").addEventListener("click", () => {
+      state.showAll = !state.showAll;
+      saveState();
+      hideBanner();
+      render();
+      switchPage("quiz");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      state.mastered = {};
+      state.wrongCount = {};
+      initCycle();
+      showBanner("已清空全部进度，从第 1 轮第 1 题重新开始。", "info");
+      render();
+      switchPage("quiz");
+    });
+
+    document.getElementById("startMistakeReviewBtn").addEventListener("click", () => {
+      const mistakes = getMistakeQuestions();
+      if (!mistakes.length) return;
+      state.showAll = false;
+      state.queueIds = mistakes.map(q => q.id);
+      state.queueIndex = 0;
+      state.nextRoundIds = [];
+      state.queueIds.forEach(id => {
+        delete state.answers[id];
+        delete state.submitted[id];
+      });
+      saveState();
+      render();
+      showBanner(`已进入易错题优先复习队列（共 ${mistakes.length} 题，高频易错排在最前）。`, "warn");
+      switchPage("quiz");
+    });
+
+    function buildSummary() {
+      const allMastered = QUESTIONS.filter(q => state.mastered[q.id]).length;
+      const wrongList = QUESTIONS.filter(q => !state.mastered[q.id] && state.wrongCount[q.id] > 0)
+        .map(q => `${q.id}(错${state.wrongCount[q.id]}次)`);
+      return [
+        "【《C# 程序设计》期末题库循环刷题摘要】",
+        "来源：期末题库2026.docx（共 73 道客观题：30单选 / 23填空共30空 / 20判断）",
+        `当前筛选：${state.filter} | 当前轮次：第 ${state.round} 轮`,
+        `已掌握：${allMastered} / ${QUESTIONS.length} | 待重刷：${state.nextRoundIds.length}`,
+        `历史错题：${wrongList.length ? wrongList.join(", ") : "无"}`
+      ].join("\n");
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      document.getElementById("exportText").value = buildSummary();
+      document.getElementById("exportModal").classList.add("show");
+    });
+    document.getElementById("saveProgressBtn").addEventListener("click", downloadJsonBackup);
+    document.getElementById("importProgressBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").value = "";
+      document.getElementById("importFileInput").click();
+    });
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      importJsonBackup(file);
+    });
+    window.addEventListener("beforeunload", saveStateNow);
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("exportModal").classList.remove("show");
+    });
+    document.getElementById("copyExportBtn").addEventListener("click", () => {
+      const ta = document.getElementById("exportText");
+      ta.select();
+      document.execCommand("copy");
+      showBanner("已复制进度摘要到剪贴板。", "ok");
+    });
+    document.getElementById("downloadExportBtn").addEventListener("click", () => {
+      const blob = new Blob([document.getElementById("exportText").value], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "csharp_exam_progress.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    render();
+  </script>
+</body>
+</html>
